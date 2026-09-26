@@ -1,0 +1,6 @@
+{
+  "name": "Generator PPM Deep Learning & Taksonomi Bloom - SMAN 1 Lampasio",
+  "description": "Aplikasi Perencanaan Pembelajaran Mendalam (PPM) otomatis terintegrasi Taksonomi Bloom untuk seluruh mata pelajaran SMA Negeri 1 Lampasio, dilengkapi LKPD, asesmen bertingkat, dan opsi unduh luring.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
