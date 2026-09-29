@@ -1,10 +1,5 @@
 {
-  "buildCommand": "vite build || echo 'Using prebuilt dist'",
-  "outputDirectory": "dist",
-  "rewrites": [
-    {
-      "source": "/((?!api/).*)",
-      "destination": "/index.html"
-    }
-  ]
+  "installCommand": "echo 'Using prebuilt bundle'",
+  "buildCommand": "mkdir -p dist && cp -r build_output/* dist/",
+  "outputDirectory": "dist"
 }
