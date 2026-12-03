@@ -173,3 +173,66 @@ export interface PpmDocument {
   updatedAt?: string;
   isAiGenerated?: boolean;
 }
+
+export type AppDocumentView = 'ppm' | 'prota' | 'promes';
+
+export type SemesterType = 'Ganjil' | 'Genap';
+
+export interface ProtaUnitItem {
+  id: string;
+  semester: SemesterType;
+  kodeAtp: string;
+  topik: string;
+  tujuanPembelajaran: string;
+  alokasiJp: number;
+  jumlahPertemuan: number;
+  keterangan?: string;
+  linkedModuleId?: string;
+}
+
+export interface PromesIneffectiveWeek {
+  week: number;
+  reason: string;
+  shortCode: string;
+}
+
+export interface PromesCalendarBlock {
+  monthKey: string;
+  monthLabel: string;
+  totalWeeks: number;
+  ineffectiveWeeks: PromesIneffectiveWeek[];
+}
+
+export interface PromesUnitSchedule {
+  unitId: string;
+  semester: SemesterType;
+  kodeAtp: string;
+  topik: string;
+  tujuanPembelajaran: string;
+  alokasiJp: number;
+  linkedModuleId?: string;
+  weekAllocations: Record<string, number>;
+}
+
+export interface ProtaPromesPlan {
+  planKey: string;
+  mataPelajaran: string;
+  kelas: string;
+  fase: string;
+  tahunPelajaran: string;
+  satuanPendidikan: string;
+  guru: string;
+  nipGuru: string;
+  kepalaSekolah: string;
+  nipKepalaSekolah: string;
+  kota: string;
+  tanggalDokumen: string;
+  capaianPembelajaran: string;
+  jpPerMinggu: number;
+  protaUnits: ProtaUnitItem[];
+  promesGanjilCalendar: PromesCalendarBlock[];
+  promesGenapCalendar: PromesCalendarBlock[];
+  promesSchedules: PromesUnitSchedule[];
+  updatedAt: string;
+}
+

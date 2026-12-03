@@ -1,13 +1,29 @@
-import React, { useState, useEffect } from 'react';
-import { PpmDocument, TeacherProfile } from './types/ppm';
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  AppDocumentView,
+  PpmDocument,
+  ProtaPromesPlan,
+  ProtaUnitItem,
+  SemesterType,
+  TeacherProfile
+} from './types/ppm';
 import { PRELOADED_MODULES } from './data/preloadedModules';
-import { 
-  exportToWord, 
-  getSavedModules, 
-  saveModuleToStorage, 
-  deleteModuleFromStorage 
+import {
+  exportToWord,
+  getSavedModules,
+  saveModuleToStorage,
+  deleteModuleFromStorage
 } from './utils/exportDoc';
 import { applyTeacherToDocument } from './utils/teacherStorage';
+import {
+  buildAlignedProtaPromes,
+  clearProtaPromesPlan,
+  loadProtaPromesPlan,
+  normalizeSemester,
+  resyncSchedulesAfterProtaEdit,
+  saveProtaPromesPlan
+} from './utils/protaPromesUtils';
+import { exportPromesToWord, exportProtaToWord } from './utils/exportProtaPromes';
 
 import { Navbar } from './components/Navbar';
 import { PpmViewer } from './components/PpmViewer';
@@ -16,15 +32,24 @@ import { PpmGeneratorModal } from './components/PpmGeneratorModal';
 import { CategoryBrowser } from './components/CategoryBrowser';
 import { TeacherProfileModal } from './components/TeacherProfileModal';
 import { ShareModal } from './components/ShareModal';
+import { ProtaViewer } from './components/ProtaViewer';
+import { PromesViewer } from './components/PromesViewer';
 
-import { 
-  CheckCircle
-} from 'lucide-react';
+import { CheckCircle } from 'lucide-react';
+
+interface GeneratorPrefill {
+  subject: string;
+  grade?: string;
+  fase?: string;
+  topic?: string;
+  tp?: string;
+  semester?: string;
+  duration?: string;
+}
 
 export default function App() {
   const [allModules, setAllModules] = useState<PpmDocument[]>(() => {
     const saved = getSavedModules();
-    // Combine preloaded and saved
     const combined = [...PRELOADED_MODULES];
     saved.forEach((s) => {
       if (!combined.some((m) => m.id === s.id)) {
@@ -34,16 +59,24 @@ export default function App() {
     return combined;
   });
 
-  // Default active document is the specific one requested: Bahasa Inggris XI Pariwisata
+  // Default active document is Bahasa Inggris XI Pariwisata
   const [activeDoc, setActiveDoc] = useState<PpmDocument>(PRELOADED_MODULES[0]);
-  
+  const [activeView, setActiveView] = useState<AppDocumentView>('ppm');
+  const [promesSemester, setPromesSemester] = useState<SemesterType>(() =>
+    normalizeSemester(PRELOADED_MODULES[0].metadata.semester)
+  );
+  const [isProtaEditing, setIsProtaEditing] = useState<boolean>(false);
+  const [planRevision, setPlanRevision] = useState<number>(0);
+
   // UI states
   const [isGeneratorOpen, setIsGeneratorOpen] = useState<boolean>(false);
   const [isBrowserOpen, setIsBrowserOpen] = useState<boolean>(false);
   const [isEditorOpen, setIsEditorOpen] = useState<boolean>(false);
   const [isTeacherModalOpen, setIsTeacherModalOpen] = useState<boolean>(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState<boolean>(false);
-  const [generatorPreselectSubject, setGeneratorPreselectSubject] = useState<string>('Bahasa Inggris');
+  const [generatorPrefill, setGeneratorPrefill] = useState<GeneratorPrefill>({
+    subject: 'Bahasa Inggris'
+  });
   const [copied, setCopied] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -51,6 +84,21 @@ export default function App() {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
   };
+
+  // Derive & keep Prota + Promes aligned with activeDoc & allModules
+  const protaPromesPlan: ProtaPromesPlan = useMemo(() => {
+    const saved = loadProtaPromesPlan(
+      activeDoc.metadata.mataPelajaran,
+      activeDoc.metadata.kelas,
+      activeDoc.metadata.tahunPelajaran
+    );
+    return buildAlignedProtaPromes(activeDoc, allModules, saved);
+  }, [activeDoc, allModules, planRevision]);
+
+  // Keep Promes semester aligned whenever user switches activeDoc
+  useEffect(() => {
+    setPromesSemester(normalizeSemester(activeDoc.metadata.semester));
+  }, [activeDoc.id, activeDoc.metadata.semester]);
 
   // Otomatis deteksi tautan yang dibagikan guru lain melalui parameter URL (?modul=... atau ?mapel=...)
   useEffect(() => {
@@ -83,7 +131,9 @@ export default function App() {
             };
           }
           setActiveDoc(finalDoc);
-          showToast(`Membuka modul dari tautan: ${finalDoc.metadata.mataPelajaran} (${finalDoc.desainPembelajaran.topikPembelajaran})`);
+          showToast(
+            `Membuka modul dari tautan: ${finalDoc.metadata.mataPelajaran} (${finalDoc.desainPembelajaran.topikPembelajaran})`
+          );
         }
       }
     } catch (e) {
@@ -96,13 +146,38 @@ export default function App() {
     setAllModules((prev) => [importedDoc, ...prev.filter((p) => p.id !== importedDoc.id)]);
     setActiveDoc(importedDoc);
     setIsEditorOpen(false);
+    setActiveView('ppm');
     showToast(`Modul ${importedDoc.metadata.mataPelajaran} berhasil diimpor & disimpan!`);
   };
 
   const handleSelectModule = (doc: PpmDocument) => {
     setActiveDoc(doc);
     setIsEditorOpen(false);
-    showToast(`Memuat modul: ${doc.metadata.mataPelajaran} - ${doc.desainPembelajaran.topikPembelajaran}`);
+    setActiveView('ppm');
+    showToast(
+      `Memuat modul: ${doc.metadata.mataPelajaran} - ${doc.desainPembelajaran.topikPembelajaran}`
+    );
+  };
+
+  const handleOpenModuleById = (moduleId: string) => {
+    const found = allModules.find((m) => m.id === moduleId);
+    if (found) {
+      handleSelectModule(found);
+    }
+  };
+
+  const handleCreateModuleFromUnit = (unit: ProtaUnitItem) => {
+    const totalMinutes = unit.alokasiJp * 45;
+    setGeneratorPrefill({
+      subject: protaPromesPlan.mataPelajaran,
+      grade: protaPromesPlan.kelas,
+      fase: protaPromesPlan.fase,
+      topic: unit.topik,
+      tp: unit.tujuanPembelajaran,
+      semester: unit.semester,
+      duration: `${unit.jumlahPertemuan} x Tatap Muka (${unit.alokasiJp} x 45 Menit = ${totalMinutes} Menit)`
+    });
+    setIsGeneratorOpen(true);
   };
 
   const handleGeneratedModule = (newDoc: PpmDocument) => {
@@ -110,14 +185,29 @@ export default function App() {
     setAllModules((prev) => [newDoc, ...prev.filter((p) => p.id !== newDoc.id)]);
     setActiveDoc(newDoc);
     setIsEditorOpen(false);
-    showToast(`Modul ${newDoc.metadata.mataPelajaran} berhasil dibuat & disimpan secara lokal!`);
+    setActiveView('ppm');
+    showToast(
+      `Modul ${newDoc.metadata.mataPelajaran} berhasil dibuat & disinkronkan ke Prota/Promes!`
+    );
   };
 
   const handleSaveEditor = (updatedDoc: PpmDocument) => {
     saveModuleToStorage(updatedDoc);
     setAllModules((prev) => prev.map((m) => (m.id === updatedDoc.id ? updatedDoc : m)));
     setActiveDoc(updatedDoc);
-    showToast('Perubahan modul berhasil disimpan!');
+    showToast('Perubahan modul berhasil disimpan & disinkronkan ke Prota/Promes!');
+  };
+
+  const handleUpdateProtaPromesPlan = (updatedPlan: ProtaPromesPlan) => {
+    const synced = resyncSchedulesAfterProtaEdit(updatedPlan);
+    saveProtaPromesPlan(synced);
+    setPlanRevision((n) => n + 1);
+  };
+
+  const handleResetProtaSync = () => {
+    clearProtaPromesPlan(protaPromesPlan.planKey);
+    setPlanRevision((n) => n + 1);
+    showToast('Program Tahunan & Program Semester disinkronkan ulang dari Modul PPM!');
   };
 
   const handleApplyTeacherToCurrentDoc = (teacher: TeacherProfile) => {
@@ -125,7 +215,7 @@ export default function App() {
     saveModuleToStorage(updated);
     setAllModules((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
     setActiveDoc(updated);
-    showToast(`Data guru "${teacher.nama}" diterapkan ke modul ini.`);
+    showToast(`Data guru "${teacher.nama}" diterapkan ke Modul, Prota & Promes.`);
   };
 
   const handleApplyTeacherToAllDocs = (teacher: TeacherProfile) => {
@@ -137,7 +227,7 @@ export default function App() {
     setAllModules(updatedModules);
     const updatedActive = applyTeacherToDocument(activeDoc, teacher);
     setActiveDoc(updatedActive);
-    showToast(`Data guru "${teacher.nama}" diterapkan ke SELURUH ${updatedModules.length} modul!`);
+    showToast(`Data guru "${teacher.nama}" diterapkan ke SELURUH ${updatedModules.length} modul & Prota/Promes!`);
   };
 
   const handleDeleteModule = (id: string) => {
@@ -154,12 +244,49 @@ export default function App() {
   };
 
   const handleExportWord = () => {
+    if (activeView === 'prota') {
+      exportProtaToWord(protaPromesPlan);
+      showToast(
+        `Mengunduh Program Tahunan (.doc) untuk ${protaPromesPlan.mataPelajaran} Kelas ${protaPromesPlan.kelas}...`
+      );
+      return;
+    }
+    if (activeView === 'promes') {
+      exportPromesToWord(protaPromesPlan, promesSemester);
+      showToast(
+        `Mengunduh Program Semester ${promesSemester} (.doc) untuk ${protaPromesPlan.mataPelajaran}...`
+      );
+      return;
+    }
     exportToWord(activeDoc);
     showToast(`Mengunduh berkas Word (.doc) 1:1 untuk ${activeDoc.metadata.mataPelajaran}...`);
   };
 
   const handleCopyText = () => {
-    const textToCopy = `PERENCANAAN PEMBELAJARAN MENDALAM (PPM)
+    let textToCopy = '';
+    if (activeView === 'prota') {
+      const lines = protaPromesPlan.protaUnits
+        .map(
+          (u, idx) =>
+            `${idx + 1}. [${u.semester}] ${u.kodeAtp} - ${u.topik} (${u.alokasiJp} JP / ${u.jumlahPertemuan} TM)\n   TP: ${u.tujuanPembelajaran}`
+        )
+        .join('\n');
+      textToCopy = `PROGRAM TAHUNAN (PROTA)\nSatuan Pendidikan: ${protaPromesPlan.satuanPendidikan}\nMata Pelajaran: ${protaPromesPlan.mataPelajaran} Kelas ${protaPromesPlan.kelas} (Fase ${protaPromesPlan.fase})\nTahun Pelajaran: ${protaPromesPlan.tahunPelajaran}\n\n${lines}\n\nGuru: ${protaPromesPlan.guru} (NIP. ${protaPromesPlan.nipGuru})\nKepala Sekolah: ${protaPromesPlan.kepalaSekolah} (NIP. ${protaPromesPlan.nipKepalaSekolah})`;
+    } else if (activeView === 'promes') {
+      const semSchedules = protaPromesPlan.promesSchedules.filter(
+        (s) => s.semester === promesSemester
+      );
+      const lines = semSchedules
+        .map((s, idx) => {
+          const weeks = Object.entries(s.weekAllocations)
+            .map(([k, v]) => `${k}:${v}JP`)
+            .join(', ');
+          return `${idx + 1}. ${s.kodeAtp} - ${s.topik} (${s.alokasiJp} JP)\n   Jadwal Pekan: ${weeks || '-'}`;
+        })
+        .join('\n');
+      textToCopy = `PROGRAM SEMESTER (PROMES) ${promesSemester.toUpperCase()}\nSatuan Pendidikan: ${protaPromesPlan.satuanPendidikan}\nMata Pelajaran: ${protaPromesPlan.mataPelajaran} Kelas ${protaPromesPlan.kelas} (Fase ${protaPromesPlan.fase})\nTahun Pelajaran: ${protaPromesPlan.tahunPelajaran}\n\n${lines}`;
+    } else {
+      textToCopy = `PERENCANAAN PEMBELAJARAN MENDALAM (PPM)
 Satuan Pendidikan: ${activeDoc.metadata.satuanPendidikan}
 Mata Pelajaran: ${activeDoc.metadata.mataPelajaran}
 Kelas/Fase: ${activeDoc.metadata.kelas} / ${activeDoc.metadata.fase}
@@ -179,15 +306,27 @@ Joyful: ${activeDoc.desainPembelajaran.praktikPedagogis.menggembirakan}
 Disusun Oleh: ${activeDoc.metadata.guru} (NIP. ${activeDoc.metadata.nipGuru})
 Kepala Sekolah: ${activeDoc.metadata.kepalaSekolah} (NIP. ${activeDoc.metadata.nipKepalaSekolah})
 `;
+    }
+
     navigator.clipboard.writeText(textToCopy);
     setCopied(true);
     showToast('Ringkasan dokumen berhasil disalin ke clipboard!');
     setTimeout(() => setCopied(false), 2500);
   };
 
+  const handleToggleEditor = () => {
+    if (activeView === 'prota') {
+      setIsProtaEditing((prev) => !prev);
+      return;
+    }
+    setIsEditorOpen((prev) => !prev);
+  };
+
+  const currentEditingState =
+    activeView === 'prota' ? isProtaEditing : activeView === 'ppm' ? isEditorOpen : false;
+
   return (
     <div className="min-h-screen bg-slate-100/70 text-slate-900 flex flex-col font-sans">
-      
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2 animate-fade-in no-print">
@@ -199,15 +338,21 @@ Kepala Sekolah: ${activeDoc.metadata.kepalaSekolah} (NIP. ${activeDoc.metadata.n
       {/* Top Header & Structured Actions Bar */}
       <Navbar
         doc={activeDoc}
+        activeView={activeView}
+        onChangeView={(view) => {
+          setActiveView(view);
+          if (view !== 'ppm') setIsEditorOpen(false);
+          if (view !== 'prota') setIsProtaEditing(false);
+        }}
         onOpenGenerator={() => {
-          setGeneratorPreselectSubject(activeDoc.metadata.mataPelajaran);
+          setGeneratorPrefill({ subject: activeDoc.metadata.mataPelajaran });
           setIsGeneratorOpen(true);
         }}
         onOpenBrowser={() => setIsBrowserOpen(true)}
-        onOpenEditor={() => setIsEditorOpen(!isEditorOpen)}
+        onOpenEditor={handleToggleEditor}
         onOpenTeacherModal={() => setIsTeacherModalOpen(true)}
         onOpenShareModal={() => setIsShareModalOpen(true)}
-        isEditing={isEditorOpen}
+        isEditing={currentEditingState}
         onPrint={handlePrint}
         onExportWord={handleExportWord}
         onCopyText={handleCopyText}
@@ -216,18 +361,55 @@ Kepala Sekolah: ${activeDoc.metadata.kepalaSekolah} (NIP. ${activeDoc.metadata.n
       />
 
       {/* Main Centered Document View */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-8">
-        {isEditorOpen ? (
-          <PpmEditor
-            document={activeDoc}
-            onSave={handleSaveEditor}
-            onCancel={() => setIsEditorOpen(false)}
+      <main
+        className={`flex-1 w-full mx-auto px-3 sm:px-6 py-6 sm:py-8 ${
+          activeView === 'promes' ? 'max-w-7xl' : 'max-w-5xl'
+        }`}
+      >
+        {activeView === 'ppm' &&
+          (isEditorOpen ? (
+            <PpmEditor
+              document={activeDoc}
+              onSave={handleSaveEditor}
+              onCancel={() => setIsEditorOpen(false)}
+            />
+          ) : (
+            <PpmViewer
+              doc={activeDoc}
+              onOpenTeacherModal={() => setIsTeacherModalOpen(true)}
+              onOpenShareModal={() => setIsShareModalOpen(true)}
+            />
+          ))}
+
+        {activeView === 'prota' && (
+          <ProtaViewer
+            plan={protaPromesPlan}
+            activeDoc={activeDoc}
+            allModules={allModules}
+            isEditMode={isProtaEditing}
+            onToggleEditMode={() => setIsProtaEditing((prev) => !prev)}
+            onUpdatePlan={handleUpdateProtaPromesPlan}
+            onResetSync={handleResetProtaSync}
+            onOpenModule={handleOpenModuleById}
+            onCreateModuleFromUnit={handleCreateModuleFromUnit}
+            onGoToPromes={(semester) => {
+              setPromesSemester(semester);
+              setActiveView('promes');
+            }}
           />
-        ) : (
-          <PpmViewer 
-            doc={activeDoc} 
-            onOpenTeacherModal={() => setIsTeacherModalOpen(true)}
-            onOpenShareModal={() => setIsShareModalOpen(true)}
+        )}
+
+        {activeView === 'promes' && (
+          <PromesViewer
+            plan={protaPromesPlan}
+            activeDoc={activeDoc}
+            allModules={allModules}
+            selectedSemester={promesSemester}
+            onChangeSemester={setPromesSemester}
+            onUpdatePlan={handleUpdateProtaPromesPlan}
+            onOpenModule={handleOpenModuleById}
+            onCreateModuleFromUnit={handleCreateModuleFromUnit}
+            onGoToProta={() => setActiveView('prota')}
           />
         )}
       </main>
@@ -251,7 +433,13 @@ Kepala Sekolah: ${activeDoc.metadata.kepalaSekolah} (NIP. ${activeDoc.metadata.n
       )}
       {isGeneratorOpen && (
         <PpmGeneratorModal
-          initialSubject={generatorPreselectSubject}
+          initialSubject={generatorPrefill.subject}
+          initialGrade={generatorPrefill.grade}
+          initialFase={generatorPrefill.fase}
+          initialTopic={generatorPrefill.topic}
+          initialTp={generatorPrefill.tp}
+          initialSemester={generatorPrefill.semester}
+          initialDuration={generatorPrefill.duration}
           onGenerated={handleGeneratedModule}
           onClose={() => setIsGeneratorOpen(false)}
         />
@@ -268,7 +456,7 @@ Kepala Sekolah: ${activeDoc.metadata.kepalaSekolah} (NIP. ${activeDoc.metadata.n
           allModules={allModules}
           onDeleteModule={handleDeleteModule}
           onNewWithSubject={(subj) => {
-            setGeneratorPreselectSubject(subj);
+            setGeneratorPrefill({ subject: subj });
             setIsGeneratorOpen(true);
           }}
           onClose={() => setIsBrowserOpen(false)}
@@ -279,11 +467,9 @@ Kepala Sekolah: ${activeDoc.metadata.kepalaSekolah} (NIP. ${activeDoc.metadata.n
       <footer className="bg-white border-t border-slate-200 py-6 px-4 text-center text-xs text-slate-500 no-print mt-12">
         <div className="max-w-4xl mx-auto space-y-1">
           <p className="font-semibold text-slate-700">
-            Aplikasi Perencanaan Pembelajaran Mendalam (PPM) & Taksonomi Bloom
+            Aplikasi Perencanaan Pembelajaran Mendalam (PPM), Prota &amp; Promes
           </p>
-          <p>
-            SMA Negeri 1 Lampasio — Kabupaten Tolitoli, Provinsi Sulawesi Tengah
-          </p>
+          <p>SMA Negeri 1 Lampasio — Kabupaten Tolitoli, Provinsi Sulawesi Tengah</p>
           <p className="text-[11px] text-slate-400">
             Disesuaikan dengan Standar Kurikulum Merdeka Kemdikbudristek RI
           </p>
@@ -292,7 +478,6 @@ Kepala Sekolah: ${activeDoc.metadata.kepalaSekolah} (NIP. ${activeDoc.metadata.n
           </p>
         </div>
       </footer>
-
     </div>
   );
 }

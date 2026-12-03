@@ -12,12 +12,16 @@ import {
   FileText, 
   ChevronDown,
   UserCheck,
-  Share2
+  Share2,
+  Calendar,
+  CalendarRange
 } from 'lucide-react';
-import { PpmDocument } from '../types/ppm';
+import { AppDocumentView, PpmDocument } from '../types/ppm';
 
 interface NavbarProps {
   doc: PpmDocument;
+  activeView: AppDocumentView;
+  onChangeView: (view: AppDocumentView) => void;
   onOpenGenerator: () => void;
   onOpenBrowser: () => void;
   onOpenEditor: () => void;
@@ -33,6 +37,8 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({
   doc,
+  activeView,
+  onChangeView,
   onOpenGenerator,
   onOpenBrowser,
   onOpenEditor,
@@ -58,9 +64,9 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* 1. Baris Informasi Resmi Lembaga (Kemdikbudristek / SMAN 1 Lampasio) */}
       <div className="bg-slate-900 text-white px-4 py-1.5 text-xs flex flex-wrap justify-between items-center gap-2">
         <div className="flex items-center gap-2">
-          <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span className="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
           <span className="font-semibold tracking-wide">
-            Perencanaan Pembelajaran Mendalam (PPM) &bull; Taksonomi Bloom
+            Perencanaan Pembelajaran Mendalam (PPM), Prota &amp; Promes
           </span>
           <span className="text-slate-500 hidden sm:inline">|</span>
           <span className="text-slate-300 hidden sm:inline">
@@ -151,19 +157,37 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="hidden sm:block h-6 w-px bg-slate-300 mx-1"></div>
 
             {/* Tombol Mode Edit / Pratinjau Dokumen */}
-            <button
-              type="button"
-              onClick={onOpenEditor}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
-                isEditing
-                  ? 'bg-amber-500 border-amber-600 text-white shadow-xs'
-                  : 'bg-white border-slate-300 hover:bg-amber-50/50 text-slate-700 hover:text-amber-800'
-              }`}
-              title={isEditing ? 'Selesai edit dan lihat dokumen' : 'Ubah narasi materi, langkah, dan soal'}
-            >
-              {isEditing ? <Eye className="w-3.5 h-3.5" /> : <Edit3 className="w-3.5 h-3.5 text-amber-600" />}
-              <span>{isEditing ? 'Lihat Tampilan Dokumen' : 'Edit Modul'}</span>
-            </button>
+            {activeView !== 'promes' && (
+              <button
+                type="button"
+                onClick={onOpenEditor}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
+                  isEditing
+                    ? 'bg-amber-500 border-amber-600 text-white shadow-xs'
+                    : 'bg-white border-slate-300 hover:bg-amber-50/50 text-slate-700 hover:text-amber-800'
+                }`}
+                title={
+                  activeView === 'prota'
+                    ? isEditing
+                      ? 'Selesai edit tabel Prota'
+                      : 'Edit baris unit, JP, dan TP pada Prota'
+                    : isEditing
+                      ? 'Selesai edit dan lihat dokumen'
+                      : 'Ubah narasi materi, langkah, dan soal'
+                }
+              >
+                {isEditing ? <Eye className="w-3.5 h-3.5" /> : <Edit3 className="w-3.5 h-3.5 text-amber-600" />}
+                <span>
+                  {activeView === 'prota'
+                    ? isEditing
+                      ? 'Selesai Edit Prota'
+                      : 'Edit Prota'
+                    : isEditing
+                      ? 'Lihat Tampilan Dokumen'
+                      : 'Edit Modul'}
+                </span>
+              </button>
+            )}
 
             {/* Tombol Data Guru & Pengesahan */}
             <button
@@ -238,8 +262,56 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* 4. Baris Navigasi Cepat Bab Dokumen (Quick Section Jump) */}
-      {!isEditing && (
+      {/* 4. Baris Pemilih Perangkat Pembelajaran (Modul PPM | Prota | Promes) */}
+      <div className="bg-white border-b border-slate-200 px-4 sm:px-6 py-2">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 gap-0.5 overflow-x-auto max-w-full">
+            <button
+              type="button"
+              onClick={() => onChangeView('ppm')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                activeView === 'ppm'
+                  ? 'bg-white text-sky-900 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <FileText className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+              <span>Modul Pembelajaran (PPM)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeView('prota')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                activeView === 'prota'
+                  ? 'bg-white text-sky-900 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Calendar className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+              <span>Program Tahunan (Prota)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeView('promes')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                activeView === 'promes'
+                  ? 'bg-white text-sky-900 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <CalendarRange className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+              <span>Program Semester (Promes)</span>
+            </button>
+          </div>
+
+          <span className="text-[11px] text-slate-500 hidden md:inline">
+            Terintegrasi otomatis dengan mata pelajaran, guru, dan alokasi JP modul aktif
+          </span>
+        </div>
+      </div>
+
+      {/* 5. Baris Navigasi Cepat Bab Dokumen (Quick Section Jump untuk Modul PPM) */}
+      {activeView === 'ppm' && !isEditing && (
         <div className="bg-white border-b border-slate-200 px-4 sm:px-6 py-1.5 overflow-x-auto scrollbar-none">
           <div className="max-w-7xl mx-auto flex items-center gap-1.5 text-xs text-slate-600">
             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1 mr-1 shrink-0">

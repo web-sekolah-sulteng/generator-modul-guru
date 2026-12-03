@@ -18,12 +18,24 @@ import { getActiveTeacherProfile, getTeacherProfiles } from '../utils/teacherSto
 
 interface PpmGeneratorModalProps {
   initialSubject?: string;
+  initialGrade?: string;
+  initialFase?: string;
+  initialTopic?: string;
+  initialTp?: string;
+  initialSemester?: string;
+  initialDuration?: string;
   onGenerated: (doc: PpmDocument) => void;
   onClose: () => void;
 }
 
 export const PpmGeneratorModal: React.FC<PpmGeneratorModalProps> = ({
   initialSubject,
+  initialGrade,
+  initialFase,
+  initialTopic,
+  initialTp,
+  initialSemester,
+  initialDuration,
   onGenerated,
   onClose
 }) => {
@@ -32,12 +44,16 @@ export const PpmGeneratorModal: React.FC<PpmGeneratorModalProps> = ({
   const allTeachers = getTeacherProfiles();
 
   const [subject, setSubject] = useState<string>(defaultSubj.name);
-  const [grade, setGrade] = useState<string>(defaultSubj.defaultClass);
-  const [fase, setFase] = useState<string>(defaultSubj.defaultFase);
-  const [topic, setTopic] = useState<string>(defaultSubj.suggestedTopics[0]);
-  const [duration, setDuration] = useState<string>('3 x Tatap Muka (3 x 45 Menit = 135 Menit)');
+  const [grade, setGrade] = useState<string>(initialGrade || defaultSubj.defaultClass);
+  const [fase, setFase] = useState<string>(initialFase || defaultSubj.defaultFase);
+  const [topic, setTopic] = useState<string>(initialTopic || defaultSubj.suggestedTopics[0]);
+  const [duration, setDuration] = useState<string>(
+    initialDuration || '3 x Tatap Muka (3 x 45 Menit = 135 Menit)'
+  );
   const [studentLevel, setStudentLevel] = useState<string>('Sangat Dasar / Basic');
-  const [learningObjectives, setLearningObjectives] = useState<string>(defaultSubj.defaultTp);
+  const [learningObjectives, setLearningObjectives] = useState<string>(
+    initialTp || defaultSubj.defaultTp
+  );
   const [selectedDimensions, setSelectedDimensions] = useState<number[]>([1, 2, 3, 4, 5, 8]);
   
   // Metadata SMAN 1 Lampasio (Initialized from active teacher profile if available)
@@ -46,7 +62,7 @@ export const PpmGeneratorModal: React.FC<PpmGeneratorModalProps> = ({
   const [teacherNip, setTeacherNip] = useState<string>(activeTeacher?.nip || '');
   const [principalName, setPrincipalName] = useState<string>(activeTeacher?.kepalaSekolah || 'Amri, S.Pd, M.Pd');
   const [principalNip, setPrincipalNip] = useState<string>(activeTeacher?.nipKepalaSekolah || '197212222003121004');
-  const [semester, setSemester] = useState<string>('Ganjil');
+  const [semester, setSemester] = useState<string>(initialSemester || 'Ganjil');
   const [academicYear, setAcademicYear] = useState<string>('2025/2026');
   const [city, setCity] = useState<string>(activeTeacher?.kota || 'Lampasio');
   const [customPrompt, setCustomPrompt] = useState<string>('Kondisikan materi dengan scaffolding ramah siswa pemula dan integrasi kearifan lokal Tolitoli.');

@@ -4,7 +4,7 @@ import { PpmDocument } from '../types/ppm';
  * Fetches and encodes the official SMAN 1 Lampasio logo PNG as a Base64 data URI
  * for high-fidelity rendering inside Microsoft Word / WPS / Google Docs.
  */
-async function getSchoolLogoDataUri(): Promise<string> {
+export async function getSchoolLogoDataUri(): Promise<string> {
   const paths = [
     './assets/aistudio/810118ab-a9d1-4be4-b88d-ff3922cbf45e_0ee1d8ee.png',
     '/assets/aistudio/810118ab-a9d1-4be4-b88d-ff3922cbf45e_0ee1d8ee.png',
