@@ -59,8 +59,8 @@ export const PpmEditor: React.FC<PpmEditorProps> = ({
       nip: doc.metadata.nipGuru.trim() || '-',
       mataPelajaran: doc.metadata.mataPelajaran || '',
       satuanPendidikan: doc.metadata.satuanPendidikan || 'SMA Negeri 1 Lampasio',
-      kepalaSekolah: doc.metadata.kepalaSekolah || 'Drs. H. Syamsuddin, M.Pd.',
-      nipKepalaSekolah: doc.metadata.nipKepalaSekolah || '196805121994031008',
+      kepalaSekolah: doc.metadata.kepalaSekolah || 'Amri, S.Pd, M.Pd',
+      nipKepalaSekolah: doc.metadata.nipKepalaSekolah || '197212222003121004',
       kota: doc.metadata.kota || 'Lampasio'
     };
     const updated = saveOrUpdateTeacherProfile(newProfile);

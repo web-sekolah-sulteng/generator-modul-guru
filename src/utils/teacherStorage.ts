@@ -1,5 +1,8 @@
 import { TeacherProfile, PpmDocument } from '../types/ppm';
 
+export const DEFAULT_PRINCIPAL_NAME = 'Amri, S.Pd, M.Pd';
+export const DEFAULT_PRINCIPAL_NIP = '197212222003121004';
+
 export const DEFAULT_TEACHER_PROFILES: TeacherProfile[] = [
   {
     id: 'guru-hamdani-spd',
@@ -7,8 +10,8 @@ export const DEFAULT_TEACHER_PROFILES: TeacherProfile[] = [
     nip: '198804152011011004',
     mataPelajaran: 'Bahasa Inggris',
     satuanPendidikan: 'SMA Negeri 1 Lampasio',
-    kepalaSekolah: 'Drs. H. Syamsuddin, M.Pd.',
-    nipKepalaSekolah: '196805121994031008',
+    kepalaSekolah: 'Amri, S.Pd, M.Pd',
+    nipKepalaSekolah: '197212222003121004',
     kota: 'Lampasio',
     isDefault: true
   },
@@ -18,8 +21,8 @@ export const DEFAULT_TEACHER_PROFILES: TeacherProfile[] = [
     nip: '198506122010011012',
     mataPelajaran: 'Ekonomi',
     satuanPendidikan: 'SMA Negeri 1 Lampasio',
-    kepalaSekolah: 'Drs. H. Syamsuddin, M.Pd.',
-    nipKepalaSekolah: '196805121994031008',
+    kepalaSekolah: 'Amri, S.Pd, M.Pd',
+    nipKepalaSekolah: '197212222003121004',
     kota: 'Lampasio'
   },
   {
@@ -28,8 +31,8 @@ export const DEFAULT_TEACHER_PROFILES: TeacherProfile[] = [
     nip: '199103242015022003',
     mataPelajaran: 'Bahasa Indonesia',
     satuanPendidikan: 'SMA Negeri 1 Lampasio',
-    kepalaSekolah: 'Drs. H. Syamsuddin, M.Pd.',
-    nipKepalaSekolah: '196805121994031008',
+    kepalaSekolah: 'Amri, S.Pd, M.Pd',
+    nipKepalaSekolah: '197212222003121004',
     kota: 'Lampasio'
   },
   {
@@ -38,8 +41,8 @@ export const DEFAULT_TEACHER_PROFILES: TeacherProfile[] = [
     nip: '198402172009031005',
     mataPelajaran: 'Matematika',
     satuanPendidikan: 'SMA Negeri 1 Lampasio',
-    kepalaSekolah: 'Drs. H. Syamsuddin, M.Pd.',
-    nipKepalaSekolah: '196805121994031008',
+    kepalaSekolah: 'Amri, S.Pd, M.Pd',
+    nipKepalaSekolah: '197212222003121004',
     kota: 'Lampasio'
   },
   {
@@ -48,8 +51,8 @@ export const DEFAULT_TEACHER_PROFILES: TeacherProfile[] = [
     nip: '199008192014022002',
     mataPelajaran: 'Biologi',
     satuanPendidikan: 'SMA Negeri 1 Lampasio',
-    kepalaSekolah: 'Drs. H. Syamsuddin, M.Pd.',
-    nipKepalaSekolah: '196805121994031008',
+    kepalaSekolah: 'Amri, S.Pd, M.Pd',
+    nipKepalaSekolah: '197212222003121004',
     kota: 'Lampasio'
   },
   {
@@ -58,8 +61,8 @@ export const DEFAULT_TEACHER_PROFILES: TeacherProfile[] = [
     nip: '198711052011011009',
     mataPelajaran: 'Informatika',
     satuanPendidikan: 'SMA Negeri 1 Lampasio',
-    kepalaSekolah: 'Drs. H. Syamsuddin, M.Pd.',
-    nipKepalaSekolah: '196805121994031008',
+    kepalaSekolah: 'Amri, S.Pd, M.Pd',
+    nipKepalaSekolah: '197212222003121004',
     kota: 'Lampasio'
   },
   {
@@ -68,8 +71,8 @@ export const DEFAULT_TEACHER_PROFILES: TeacherProfile[] = [
     nip: '198905212014032001',
     mataPelajaran: 'Fisika',
     satuanPendidikan: 'SMA Negeri 1 Lampasio',
-    kepalaSekolah: 'Drs. H. Syamsuddin, M.Pd.',
-    nipKepalaSekolah: '196805121994031008',
+    kepalaSekolah: 'Amri, S.Pd, M.Pd',
+    nipKepalaSekolah: '197212222003121004',
     kota: 'Lampasio'
   },
   {
@@ -78,8 +81,8 @@ export const DEFAULT_TEACHER_PROFILES: TeacherProfile[] = [
     nip: '199201152016032004',
     mataPelajaran: 'Kimia',
     satuanPendidikan: 'SMA Negeri 1 Lampasio',
-    kepalaSekolah: 'Drs. H. Syamsuddin, M.Pd.',
-    nipKepalaSekolah: '196805121994031008',
+    kepalaSekolah: 'Amri, S.Pd, M.Pd',
+    nipKepalaSekolah: '197212222003121004',
     kota: 'Lampasio'
   },
   {
@@ -88,8 +91,8 @@ export const DEFAULT_TEACHER_PROFILES: TeacherProfile[] = [
     nip: '198607142010011007',
     mataPelajaran: 'Sejarah',
     satuanPendidikan: 'SMA Negeri 1 Lampasio',
-    kepalaSekolah: 'Drs. H. Syamsuddin, M.Pd.',
-    nipKepalaSekolah: '196805121994031008',
+    kepalaSekolah: 'Amri, S.Pd, M.Pd',
+    nipKepalaSekolah: '197212222003121004',
     kota: 'Lampasio'
   },
   {
@@ -98,8 +101,8 @@ export const DEFAULT_TEACHER_PROFILES: TeacherProfile[] = [
     nip: '198309102008011003',
     mataPelajaran: 'Pendidikan Jasmani (PJOK)',
     satuanPendidikan: 'SMA Negeri 1 Lampasio',
-    kepalaSekolah: 'Drs. H. Syamsuddin, M.Pd.',
-    nipKepalaSekolah: '196805121994031008',
+    kepalaSekolah: 'Amri, S.Pd, M.Pd',
+    nipKepalaSekolah: '197212222003121004',
     kota: 'Lampasio'
   },
   {
@@ -108,8 +111,8 @@ export const DEFAULT_TEACHER_PROFILES: TeacherProfile[] = [
     nip: '199311022019032008',
     mataPelajaran: 'Seni Budaya',
     satuanPendidikan: 'SMA Negeri 1 Lampasio',
-    kepalaSekolah: 'Drs. H. Syamsuddin, M.Pd.',
-    nipKepalaSekolah: '196805121994031008',
+    kepalaSekolah: 'Amri, S.Pd, M.Pd',
+    nipKepalaSekolah: '197212222003121004',
     kota: 'Lampasio'
   },
   {
@@ -118,8 +121,8 @@ export const DEFAULT_TEACHER_PROFILES: TeacherProfile[] = [
     nip: '198004122006041006',
     mataPelajaran: 'Pendidikan Agama Islam',
     satuanPendidikan: 'SMA Negeri 1 Lampasio',
-    kepalaSekolah: 'Drs. H. Syamsuddin, M.Pd.',
-    nipKepalaSekolah: '196805121994031008',
+    kepalaSekolah: 'Amri, S.Pd, M.Pd',
+    nipKepalaSekolah: '197212222003121004',
     kota: 'Lampasio'
   }
 ];
@@ -137,7 +140,25 @@ export function getTeacherProfiles(): TeacherProfile[] {
     }
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed;
+      let migrated = false;
+      const updated = parsed.map((profile: TeacherProfile) => {
+        if (
+          profile.kepalaSekolah === 'Drs. H. Syamsuddin, M.Pd.' ||
+          profile.nipKepalaSekolah === '196805121994031008'
+        ) {
+          migrated = true;
+          return {
+            ...profile,
+            kepalaSekolah: DEFAULT_PRINCIPAL_NAME,
+            nipKepalaSekolah: DEFAULT_PRINCIPAL_NIP
+          };
+        }
+        return profile;
+      });
+      if (migrated) {
+        localStorage.setItem(STORAGE_PROFILES_KEY, JSON.stringify(updated));
+      }
+      return updated;
     }
     return DEFAULT_TEACHER_PROFILES;
   } catch (e) {
@@ -217,8 +238,8 @@ export function applyTeacherToDocument(doc: PpmDocument, teacher: TeacherProfile
       guru: teacher.nama,
       nipGuru: teacher.nip || '-',
       satuanPendidikan: teacher.satuanPendidikan || doc.metadata.satuanPendidikan || 'SMA Negeri 1 Lampasio',
-      kepalaSekolah: teacher.kepalaSekolah || doc.metadata.kepalaSekolah || 'Drs. H. Syamsuddin, M.Pd.',
-      nipKepalaSekolah: teacher.nipKepalaSekolah || doc.metadata.nipKepalaSekolah || '196805121994031008',
+      kepalaSekolah: teacher.kepalaSekolah || doc.metadata.kepalaSekolah || DEFAULT_PRINCIPAL_NAME,
+      nipKepalaSekolah: teacher.nipKepalaSekolah || doc.metadata.nipKepalaSekolah || DEFAULT_PRINCIPAL_NIP,
       kota: teacher.kota || doc.metadata.kota || 'Lampasio'
     },
     updatedAt: new Date().toISOString()

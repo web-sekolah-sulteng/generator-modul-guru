@@ -55,8 +55,8 @@ export const TeacherProfileModal: React.FC<TeacherProfileModalProps> = ({
   const [formNip, setFormNip] = useState<string>('');
   const [formMapel, setFormMapel] = useState<string>('');
   const [formSekolah, setFormSekolah] = useState<string>('SMA Negeri 1 Lampasio');
-  const [formKepsek, setFormKepsek] = useState<string>('Drs. H. Syamsuddin, M.Pd.');
-  const [formNipKepsek, setFormNipKepsek] = useState<string>('196805121994031008');
+  const [formKepsek, setFormKepsek] = useState<string>('Amri, S.Pd, M.Pd');
+  const [formNipKepsek, setFormNipKepsek] = useState<string>('197212222003121004');
   const [formKota, setFormKota] = useState<string>('Lampasio');
 
   const selectedProfile = profiles.find((p) => p.id === selectedProfileId) || profiles[0];
@@ -67,8 +67,8 @@ export const TeacherProfileModal: React.FC<TeacherProfileModalProps> = ({
     setFormNip('');
     setFormMapel('');
     setFormSekolah('SMA Negeri 1 Lampasio');
-    setFormKepsek('Drs. H. Syamsuddin, M.Pd.');
-    setFormNipKepsek('196805121994031008');
+    setFormKepsek('Amri, S.Pd, M.Pd');
+    setFormNipKepsek('197212222003121004');
     setFormKota('Lampasio');
     setIsEditingForm(true);
   };
@@ -80,8 +80,8 @@ export const TeacherProfileModal: React.FC<TeacherProfileModalProps> = ({
     setFormNip(profile.nip);
     setFormMapel(profile.mataPelajaran || '');
     setFormSekolah(profile.satuanPendidikan || 'SMA Negeri 1 Lampasio');
-    setFormKepsek(profile.kepalaSekolah || 'Drs. H. Syamsuddin, M.Pd.');
-    setFormNipKepsek(profile.nipKepalaSekolah || '196805121994031008');
+    setFormKepsek(profile.kepalaSekolah || 'Amri, S.Pd, M.Pd');
+    setFormNipKepsek(profile.nipKepalaSekolah || '197212222003121004');
     setFormKota(profile.kota || 'Lampasio');
     setIsEditingForm(true);
   };
@@ -96,8 +96,8 @@ export const TeacherProfileModal: React.FC<TeacherProfileModalProps> = ({
       nip: formNip.trim() || '-',
       mataPelajaran: formMapel.trim() || 'Semua Mata Pelajaran',
       satuanPendidikan: formSekolah.trim() || 'SMA Negeri 1 Lampasio',
-      kepalaSekolah: formKepsek.trim() || 'Drs. H. Syamsuddin, M.Pd.',
-      nipKepalaSekolah: formNipKepsek.trim() || '196805121994031008',
+      kepalaSekolah: formKepsek.trim() || 'Amri, S.Pd, M.Pd',
+      nipKepalaSekolah: formNipKepsek.trim() || '197212222003121004',
       kota: formKota.trim() || 'Lampasio'
     };
 

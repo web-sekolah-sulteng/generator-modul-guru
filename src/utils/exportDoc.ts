@@ -932,7 +932,30 @@ export function getSavedModules(): PpmDocument[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    let migrated = false;
+    const updated = parsed.map((doc: PpmDocument) => {
+      if (
+        doc?.metadata?.kepalaSekolah === 'Drs. H. Syamsuddin, M.Pd.' ||
+        doc?.metadata?.nipKepalaSekolah === '196805121994031008'
+      ) {
+        migrated = true;
+        return {
+          ...doc,
+          metadata: {
+            ...doc.metadata,
+            kepalaSekolah: 'Amri, S.Pd, M.Pd',
+            nipKepalaSekolah: '197212222003121004'
+          }
+        };
+      }
+      return doc;
+    });
+    if (migrated) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    }
+    return updated;
   } catch (e) {
     console.error('Failed to parse saved modules from localStorage', e);
     return [];

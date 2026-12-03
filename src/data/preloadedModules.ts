@@ -15,8 +15,8 @@ export const PRELOADED_MODULES: PpmDocument[] = [
       alokasiWaktu: '3 x Tatap Muka (3 x @ 45 Menit / Total = 135 Menit)',
       guru: 'Hamdani, S.Pd.',
       nipGuru: '198804152011011004',
-      kepalaSekolah: 'Drs. H. Syamsuddin, M.Pd.',
-      nipKepalaSekolah: '196805121994031008',
+      kepalaSekolah: 'Amri, S.Pd, M.Pd',
+      nipKepalaSekolah: '197212222003121004',
       kota: 'Lampasio',
       tanggalDokumen: '15 Juli 2025'
     },
@@ -363,8 +363,8 @@ export const PRELOADED_MODULES: PpmDocument[] = [
       alokasiWaktu: '2 Pertemuan (5 x @ 45 Menit / Total = 225 Menit)',
       guru: 'Aniswati, S.Pd.',
       nipGuru: '197510192005022003',
-      kepalaSekolah: 'Drs. H. Syamsuddin, M.Pd.',
-      nipKepalaSekolah: '196805121994031008',
+      kepalaSekolah: 'Amri, S.Pd, M.Pd',
+      nipKepalaSekolah: '197212222003121004',
       kota: 'Lampasio',
       tanggalDokumen: '1 Juli 2025'
     },
@@ -674,8 +674,8 @@ export const PRELOADED_MODULES: PpmDocument[] = [
       alokasiWaktu: '2 Pertemuan (4 x @ 45 Menit / Total = 180 Menit)',
       guru: 'Siti Rahmawati, S.Pd.',
       nipGuru: '198703142010012012',
-      kepalaSekolah: 'Drs. H. Syamsuddin, M.Pd.',
-      nipKepalaSekolah: '196805121994031008',
+      kepalaSekolah: 'Amri, S.Pd, M.Pd',
+      nipKepalaSekolah: '197212222003121004',
       kota: 'Lampasio',
       tanggalDokumen: '20 Juli 2025'
     },
@@ -883,8 +883,8 @@ export const PRELOADED_MODULES: PpmDocument[] = [
       alokasiWaktu: '3 Pertemuan (6 x @ 45 Menit / Total = 270 Menit)',
       guru: 'Rahmat Hidayat, S.Pd., M.Si.',
       nipGuru: '198409122009021003',
-      kepalaSekolah: 'Drs. H. Syamsuddin, M.Pd.',
-      nipKepalaSekolah: '196805121994031008',
+      kepalaSekolah: 'Amri, S.Pd, M.Pd',
+      nipKepalaSekolah: '197212222003121004',
       kota: 'Lampasio',
       tanggalDokumen: '22 Juli 2025'
     },
