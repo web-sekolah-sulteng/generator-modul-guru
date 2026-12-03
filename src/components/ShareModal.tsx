@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { PpmDocument } from '../types/ppm';
+import { AppDocumentView, PpmDocument } from '../types/ppm';
 import { 
   getShareableLink, 
   getWhatsAppShareText, 
   getWhatsAppAppShareText, 
   generateQrCodeDataUrl,
   exportModuleAsJson,
-  importModuleFromJson
+  importModuleFromJson,
+  getSavedPublicAppUrl,
+  savePublicAppUrl,
+  getHostEnvironmentInfo
 } from '../utils/shareUtils';
 import { 
   Share2, 
@@ -22,32 +25,69 @@ import {
   FileText, 
   CheckCircle2, 
   HelpCircle,
+  AlertTriangle,
+  Globe,
   X
 } from 'lucide-react';
 
 interface ShareModalProps {
   doc: PpmDocument;
+  activeView?: AppDocumentView;
   onClose: () => void;
   onImportModule?: (importedDoc: PpmDocument) => void;
 }
 
-export const ShareModal: React.FC<ShareModalProps> = ({ doc, onClose, onImportModule }) => {
+export const ShareModal: React.FC<ShareModalProps> = ({
+  doc,
+  activeView = 'ppm',
+  onClose,
+  onImportModule
+}) => {
   const [activeTab, setActiveTab] = useState<'module' | 'app' | 'file'>('module');
   const [includeTeacher, setIncludeTeacher] = useState<boolean>(true);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [copiedText, setCopiedText] = useState<boolean>(false);
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>('');
-  const [showQrExpanded, setShowQrExpanded] = useState<boolean>(false);
   const [importError, setImportError] = useState<string | null>(null);
   const [importSuccess, setImportSuccess] = useState<string | null>(null);
 
+  const [savedPublicUrl, setSavedPublicUrl] = useState<string>(() => getSavedPublicAppUrl());
+  const [publicUrlInput, setPublicUrlInput] = useState<string>(() => getSavedPublicAppUrl());
+  const [urlSavedNotice, setUrlSavedNotice] = useState<boolean>(false);
+
+  const hostInfo = getHostEnvironmentInfo();
+  const isUsingAiStudioOrLocal =
+    !savedPublicUrl &&
+    (hostInfo.isPrivateDevPreview || hostInfo.isAiStudioSharedPreview || hostInfo.isLocalhost);
+
   // Link modul aktif
-  const moduleShareUrl = getShareableLink(doc, { includeTeacher });
+  const moduleShareUrl = getShareableLink(doc, {
+    includeTeacher,
+    customBaseUrl: savedPublicUrl,
+    view: activeView
+  });
   // Link aplikasi utama
-  const appShareUrl = getShareableLink(null);
+  const appShareUrl = getShareableLink(null, {
+    customBaseUrl: savedPublicUrl
+  });
 
   // Current share URL based on active tab
   const currentUrl = activeTab === 'module' ? moduleShareUrl : appShareUrl;
+
+  const handleSavePublicUrl = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = savePublicAppUrl(publicUrlInput);
+    setSavedPublicUrl(cleaned);
+    setPublicUrlInput(cleaned);
+    setUrlSavedNotice(true);
+    setTimeout(() => setUrlSavedNotice(false), 2500);
+  };
+
+  const handleResetPublicUrl = () => {
+    savePublicAppUrl('');
+    setSavedPublicUrl('');
+    setPublicUrlInput('');
+  };
 
   // Generate QR Code dynamically when URL changes
   useEffect(() => {
@@ -199,6 +239,72 @@ export const ShareModal: React.FC<ShareModalProps> = ({ doc, onClose, onImportMo
 
         {/* Isi Modal */}
         <div className="p-4 sm:p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+
+          {/* Peringatan & Pengaturan Alamat Web Publik agar tidak 404 saat dibuka guru lain */}
+          {activeTab !== 'file' && (
+            <div
+              className={`rounded-xl border p-3.5 space-y-2.5 text-xs ${
+                isUsingAiStudioOrLocal
+                  ? 'bg-amber-50 border-amber-300 text-amber-950'
+                  : 'bg-slate-50 border-slate-200 text-slate-700'
+              }`}
+            >
+              <div className="flex items-start gap-2">
+                {isUsingAiStudioOrLocal ? (
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                ) : (
+                  <Globe className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                )}
+                <div className="space-y-1 flex-1">
+                  {isUsingAiStudioOrLocal ? (
+                    <>
+                      <p className="font-bold text-amber-900">
+                        Penting agar Tautan Tidak Error 404 saat Dibuka Guru Lain:
+                      </p>
+                      <p className="leading-relaxed text-amber-900/90">
+                        Link pratinjau Google AI Studio (<code className="font-mono bg-amber-100 px-1 rounded">ais-dev-...</code>) bersifat privat sehingga otomatis dialihkan ke <code className="font-mono bg-amber-100 px-1 rounded">aistudio.google.com/404</code> jika dibuka akun Google lain. Sistem sudah mengubahnya ke alamat berbagi (<code className="font-mono bg-amber-100 px-1 rounded">ais-pre-...</code>), namun pastikan Anda juga mengaktifkan tombol <strong>Share App</strong> di pojok kanan atas AI Studio, <strong>atau tempelkan URL Vercel / GitHub Pages Anda di bawah ini</strong>:
+                      </p>
+                    </>
+                  ) : (
+                    <p className="font-semibold text-slate-800">
+                      Alamat Web Publik Aktif: <span className="font-mono text-emerald-700">{savedPublicUrl || hostInfo.currentBaseUrl}</span>
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <form onSubmit={handleSavePublicUrl} className="flex flex-wrap items-center gap-2">
+                <input
+                  type="url"
+                  value={publicUrlInput}
+                  onChange={(e) => setPublicUrlInput(e.target.value)}
+                  placeholder="Contoh: https://modul-ppm.vercel.app atau https://user.github.io/repo"
+                  className="flex-1 min-w-[200px] bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
+                />
+                <button
+                  type="submit"
+                  className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold whitespace-nowrap cursor-pointer"
+                >
+                  Simpan URL Publik
+                </button>
+                {savedPublicUrl && (
+                  <button
+                    type="button"
+                    onClick={handleResetPublicUrl}
+                    className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold whitespace-nowrap cursor-pointer"
+                  >
+                    Reset
+                  </button>
+                )}
+                {urlSavedNotice && (
+                  <span className="text-emerald-700 font-semibold flex items-center gap-1 text-[11px]">
+                    <Check className="w-3.5 h-3.5" />
+                    Tersimpan!
+                  </span>
+                )}
+              </form>
+            </div>
+          )}
 
           {/* ============================================================== */}
           {/* TAB 1: BAGIKAN MODUL SPESIFIK INI                             */}

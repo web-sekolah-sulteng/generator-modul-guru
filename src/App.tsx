@@ -109,6 +109,11 @@ export default function App() {
       const mapelParam = params.get('mapel');
       const guruParam = params.get('guru');
       const nipParam = params.get('nip');
+      const viewParam = params.get('view');
+
+      if (viewParam === 'prota' || viewParam === 'promes' || viewParam === 'ppm') {
+        setActiveView(viewParam);
+      }
 
       if (modulParam || mapelParam) {
         let matched = allModules.find((m) => m.id === modulParam);
@@ -418,6 +423,7 @@ Kepala Sekolah: ${activeDoc.metadata.kepalaSekolah} (NIP. ${activeDoc.metadata.n
       {isShareModalOpen && (
         <ShareModal
           doc={activeDoc}
+          activeView={activeView}
           onClose={() => setIsShareModalOpen(false)}
           onImportModule={handleImportModule}
         />

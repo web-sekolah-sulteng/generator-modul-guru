@@ -1,27 +1,125 @@
 import QRCode from 'qrcode';
-import { PpmDocument } from '../types/ppm';
+import { AppDocumentView, PpmDocument } from '../types/ppm';
+
+const PUBLIC_URL_STORAGE_KEY = 'sman1_lampasio_public_app_url_v1';
+
+export function normalizeBaseUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+  let withProtocol = trimmed;
+  if (!/^https?:\/\//i.test(withProtocol)) {
+    withProtocol = `https://${withProtocol}`;
+  }
+  try {
+    const parsed = new URL(withProtocol);
+    let cleanPath = parsed.pathname.replace(/\/index\.html$/i, '');
+    if (cleanPath.length > 1 && cleanPath.endsWith('/')) {
+      cleanPath = cleanPath.slice(0, -1);
+    }
+    return `${parsed.origin}${cleanPath === '/' ? '' : cleanPath}`;
+  } catch {
+    return '';
+  }
+}
+
+export function getSavedPublicAppUrl(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    return localStorage.getItem(PUBLIC_URL_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function savePublicAppUrl(rawUrl: string): string {
+  const normalized = normalizeBaseUrl(rawUrl);
+  try {
+    if (normalized) {
+      localStorage.setItem(PUBLIC_URL_STORAGE_KEY, normalized);
+    } else {
+      localStorage.removeItem(PUBLIC_URL_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+  return normalized;
+}
+
+export function getHostEnvironmentInfo(): {
+  isPrivateDevPreview: boolean;
+  isAiStudioSharedPreview: boolean;
+  isLocalhost: boolean;
+  currentBaseUrl: string;
+} {
+  if (typeof window === 'undefined') {
+    return {
+      isPrivateDevPreview: false,
+      isAiStudioSharedPreview: false,
+      isLocalhost: false,
+      currentBaseUrl: ''
+    };
+  }
+  const hostname = window.location.hostname.toLowerCase();
+  const isPrivateDevPreview = hostname.startsWith('ais-dev-');
+  const isAiStudioSharedPreview = hostname.startsWith('ais-pre-');
+  const isLocalhost = hostname === 'localhost' || hostname === '127.0.0.1';
+
+  let cleanOrigin = window.location.origin;
+  if (isPrivateDevPreview) {
+    // Link ais-dev-* hanya bisa dibuka akun pembuat (menyebabkan aistudio.google.com/404 bagi akun lain).
+    // Konversi ke ais-pre-* (Shared App URL resmi AI Studio).
+    cleanOrigin = cleanOrigin.replace('://ais-dev-', '://ais-pre-');
+  }
+
+  let cleanPath = window.location.pathname.replace(/\/index\.html$/i, '');
+  if (cleanPath.length > 1 && cleanPath.endsWith('/')) {
+    cleanPath = cleanPath.slice(0, -1);
+  }
+
+  const currentBaseUrl = `${cleanOrigin}${cleanPath === '/' ? '' : cleanPath}`;
+  return {
+    isPrivateDevPreview,
+    isAiStudioSharedPreview,
+    isLocalhost,
+    currentBaseUrl
+  };
+}
 
 /**
  * Menghasilkan URL yang bisa dibagikan ke guru lain.
- * Mendukung pembagian tautan modul spesifik atau tautan aplikasi utama.
+ * Menghindari URL privat ais-dev-* agar tidak error 404 saat dibuka akun lain.
  */
 export function getShareableLink(
   doc?: PpmDocument | null,
-  options?: { includeTeacher?: boolean; teacherName?: string }
+  options?: {
+    includeTeacher?: boolean;
+    teacherName?: string;
+    customBaseUrl?: string;
+    view?: AppDocumentView;
+  }
 ): string {
   if (typeof window === 'undefined') return '';
 
-  const origin = window.location.origin;
-  const pathname = window.location.pathname;
-  const baseUrl = `${origin}${pathname}`;
+  const customOrSaved = normalizeBaseUrl(
+    options?.customBaseUrl !== undefined ? options.customBaseUrl : getSavedPublicAppUrl()
+  );
+  const { currentBaseUrl } = getHostEnvironmentInfo();
+  const baseUrl = customOrSaved || currentBaseUrl;
 
   if (!doc) {
-    return baseUrl;
+    if (options?.view && options.view !== 'ppm') {
+      return `${baseUrl}/?view=${options.view}`;
+    }
+    return `${baseUrl}/`;
   }
 
   const params = new URLSearchParams();
   params.set('modul', doc.id);
   params.set('mapel', doc.metadata.mataPelajaran);
+
+  if (options?.view && options.view !== 'ppm') {
+    params.set('view', options.view);
+  }
 
   if (options?.includeTeacher && doc.metadata.guru) {
     params.set('guru', doc.metadata.guru);
@@ -30,7 +128,7 @@ export function getShareableLink(
     }
   }
 
-  return `${baseUrl}?${params.toString()}`;
+  return `${baseUrl}/?${params.toString()}`;
 }
 
 /**
