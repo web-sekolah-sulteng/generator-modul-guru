@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PpmDocument, TeacherProfile } from './types/ppm';
 import { PRELOADED_MODULES } from './data/preloadedModules';
 import { 
@@ -15,6 +15,7 @@ import { PpmEditor } from './components/PpmEditor';
 import { PpmGeneratorModal } from './components/PpmGeneratorModal';
 import { CategoryBrowser } from './components/CategoryBrowser';
 import { TeacherProfileModal } from './components/TeacherProfileModal';
+import { ShareModal } from './components/ShareModal';
 
 import { 
   CheckCircle
@@ -41,6 +42,7 @@ export default function App() {
   const [isBrowserOpen, setIsBrowserOpen] = useState<boolean>(false);
   const [isEditorOpen, setIsEditorOpen] = useState<boolean>(false);
   const [isTeacherModalOpen, setIsTeacherModalOpen] = useState<boolean>(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState<boolean>(false);
   const [generatorPreselectSubject, setGeneratorPreselectSubject] = useState<string>('Bahasa Inggris');
   const [copied, setCopied] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -48,6 +50,53 @@ export default function App() {
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  // Otomatis deteksi tautan yang dibagikan guru lain melalui parameter URL (?modul=... atau ?mapel=...)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const modulParam = params.get('modul') || params.get('id');
+      const mapelParam = params.get('mapel');
+      const guruParam = params.get('guru');
+      const nipParam = params.get('nip');
+
+      if (modulParam || mapelParam) {
+        let matched = allModules.find((m) => m.id === modulParam);
+        if (!matched && mapelParam) {
+          matched = allModules.find((m) =>
+            m.metadata.mataPelajaran.toLowerCase().includes(mapelParam.toLowerCase())
+          );
+        }
+
+        if (matched) {
+          let finalDoc = matched;
+          if (guruParam) {
+            finalDoc = {
+              ...matched,
+              metadata: {
+                ...matched.metadata,
+                guru: guruParam,
+                nipGuru: nipParam || matched.metadata.nipGuru
+              }
+            };
+          }
+          setActiveDoc(finalDoc);
+          showToast(`Membuka modul dari tautan: ${finalDoc.metadata.mataPelajaran} (${finalDoc.desainPembelajaran.topikPembelajaran})`);
+        }
+      }
+    } catch (e) {
+      console.warn('Gagal membaca parameter tautan:', e);
+    }
+  }, []);
+
+  const handleImportModule = (importedDoc: PpmDocument) => {
+    saveModuleToStorage(importedDoc);
+    setAllModules((prev) => [importedDoc, ...prev.filter((p) => p.id !== importedDoc.id)]);
+    setActiveDoc(importedDoc);
+    setIsEditorOpen(false);
+    showToast(`Modul ${importedDoc.metadata.mataPelajaran} berhasil diimpor & disimpan!`);
   };
 
   const handleSelectModule = (doc: PpmDocument) => {
@@ -157,6 +206,7 @@ Kepala Sekolah: ${activeDoc.metadata.kepalaSekolah} (NIP. ${activeDoc.metadata.n
         onOpenBrowser={() => setIsBrowserOpen(true)}
         onOpenEditor={() => setIsEditorOpen(!isEditorOpen)}
         onOpenTeacherModal={() => setIsTeacherModalOpen(true)}
+        onOpenShareModal={() => setIsShareModalOpen(true)}
         isEditing={isEditorOpen}
         onPrint={handlePrint}
         onExportWord={handleExportWord}
@@ -177,11 +227,19 @@ Kepala Sekolah: ${activeDoc.metadata.kepalaSekolah} (NIP. ${activeDoc.metadata.n
           <PpmViewer 
             doc={activeDoc} 
             onOpenTeacherModal={() => setIsTeacherModalOpen(true)}
+            onOpenShareModal={() => setIsShareModalOpen(true)}
           />
         )}
       </main>
 
       {/* Modals */}
+      {isShareModalOpen && (
+        <ShareModal
+          doc={activeDoc}
+          onClose={() => setIsShareModalOpen(false)}
+          onImportModule={handleImportModule}
+        />
+      )}
       {isTeacherModalOpen && (
         <TeacherProfileModal
           currentTeacherName={activeDoc.metadata.guru}
@@ -203,6 +261,10 @@ Kepala Sekolah: ${activeDoc.metadata.kepalaSekolah} (NIP. ${activeDoc.metadata.n
         <CategoryBrowser
           currentModuleId={activeDoc.id}
           onSelectModule={handleSelectModule}
+          onShareModule={(mod) => {
+            setActiveDoc(mod);
+            setIsShareModalOpen(true);
+          }}
           allModules={allModules}
           onDeleteModule={handleDeleteModule}
           onNewWithSubject={(subj) => {
@@ -224,6 +286,9 @@ Kepala Sekolah: ${activeDoc.metadata.kepalaSekolah} (NIP. ${activeDoc.metadata.n
           </p>
           <p className="text-[11px] text-slate-400">
             Disesuaikan dengan Standar Kurikulum Merdeka Kemdikbudristek RI
+          </p>
+          <p className="text-[11px] text-slate-500 font-mono pt-1 font-semibold">
+            @copyright 2026 by hamdani
           </p>
         </div>
       </footer>

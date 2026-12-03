@@ -12,12 +12,14 @@ import {
   Tag,
   GraduationCap,
   Layers,
-  Clock
+  Clock,
+  Share2
 } from 'lucide-react';
 
 interface CategoryBrowserProps {
   currentModuleId: string;
   onSelectModule: (doc: PpmDocument) => void;
+  onShareModule?: (doc: PpmDocument) => void;
   allModules: PpmDocument[];
   onDeleteModule?: (id: string) => void;
   onNewWithSubject: (subjectName: string) => void;
@@ -27,6 +29,7 @@ interface CategoryBrowserProps {
 export const CategoryBrowser: React.FC<CategoryBrowserProps> = ({
   currentModuleId,
   onSelectModule,
+  onShareModule,
   allModules,
   onDeleteModule,
   onNewWithSubject,
@@ -238,6 +241,21 @@ export const CategoryBrowser: React.FC<CategoryBrowserProps> = ({
                         {isSelected ? <Check className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
                         <span>{isSelected ? 'Sedang Ditampilkan' : 'Buka Dokumen'}</span>
                       </button>
+
+                      {onShareModule && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onShareModule(mod);
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-300 bg-white hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                          title="Bagikan Tautan Modul Ini ke Guru Lain"
+                        >
+                          <Share2 className="w-3.5 h-3.5 text-emerald-600" />
+                          <span className="hidden sm:inline">Bagikan</span>
+                        </button>
+                      )}
 
                       {onDeleteModule && mod.id.startsWith('user-') && (
                         <button

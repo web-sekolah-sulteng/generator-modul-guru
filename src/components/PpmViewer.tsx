@@ -18,15 +18,17 @@ import {
   Clock,
   GraduationCap,
   Edit3,
-  UserCheck
+  UserCheck,
+  Share2
 } from 'lucide-react';
 
 interface PpmViewerProps {
   doc: PpmDocument;
   onOpenTeacherModal?: () => void;
+  onOpenShareModal?: () => void;
 }
 
-export const PpmViewer: React.FC<PpmViewerProps> = ({ doc, onOpenTeacherModal }) => {
+export const PpmViewer: React.FC<PpmViewerProps> = ({ doc, onOpenTeacherModal, onOpenShareModal }) => {
   const [selectedEmoji, setSelectedEmoji] = useState<string>('😊');
 
   const emojiOptions = [
@@ -84,6 +86,17 @@ export const PpmViewer: React.FC<PpmViewerProps> = ({ doc, onOpenTeacherModal })
               >
                 <Edit3 className="w-2.5 h-2.5" />
                 <span>Ganti Guru</span>
+              </button>
+            )}
+            {onOpenShareModal && (
+              <button
+                type="button"
+                onClick={onOpenShareModal}
+                className="no-print inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 transition-colors cursor-pointer"
+                title="Bagikan tautan modul ini ke rekan guru lain"
+              >
+                <Share2 className="w-2.5 h-2.5 text-emerald-700" />
+                <span>Bagikan Modul</span>
               </button>
             )}
           </div>

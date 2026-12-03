@@ -1,5 +1,4 @@
 import React from 'react';
-import { SchoolLogo } from './SchoolLogo';
 import { 
   Sparkles, 
   FileDown, 
@@ -12,7 +11,8 @@ import {
   Compass, 
   FileText, 
   ChevronDown,
-  UserCheck
+  UserCheck,
+  Share2
 } from 'lucide-react';
 import { PpmDocument } from '../types/ppm';
 
@@ -22,6 +22,7 @@ interface NavbarProps {
   onOpenBrowser: () => void;
   onOpenEditor: () => void;
   onOpenTeacherModal: () => void;
+  onOpenShareModal: () => void;
   isEditing: boolean;
   onPrint: () => void;
   onExportWord: () => void;
@@ -36,6 +37,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenBrowser,
   onOpenEditor,
   onOpenTeacherModal,
+  onOpenShareModal,
   isEditing,
   onPrint,
   onExportWord,
@@ -60,9 +62,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           <span className="font-semibold tracking-wide">
             Perencanaan Pembelajaran Mendalam (PPM) &bull; Taksonomi Bloom
           </span>
-          <span className="text-slate-500 hidden md:inline">|</span>
-          <span className="text-slate-300 hidden md:inline">
-            SMA Negeri 1 Lampasio, Kab. Tolitoli, Sulawesi Tengah
+          <span className="text-slate-500 hidden sm:inline">|</span>
+          <span className="text-slate-300 hidden sm:inline">
+            @copyright 2026 by hamdani
           </span>
         </div>
         <div className="flex items-center gap-2 text-slate-300">
@@ -75,20 +77,19 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* 2. Baris Identitas Sekolah & Rincian Modul Aktif */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100">
         
-        {/* Identitas Sekolah */}
+        {/* Identitas Brand / Generator */}
         <div className="flex items-center gap-3">
-          <SchoolLogo size={42} />
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-indigo-600 flex items-center justify-center text-white shadow-xs shrink-0 ring-1 ring-sky-200/50">
+            <Sparkles className="w-5 h-5 text-amber-300" />
+          </div>
           <div>
             <div className="flex items-center gap-2">
               <h1 className="font-extrabold text-slate-900 text-base sm:text-lg leading-tight tracking-tight">
-                SMA NEGERI 1 LAMPASIO
+                Modul Generator By Hamdani
               </h1>
-              <span className="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 bg-sky-100 text-sky-800 rounded-full uppercase tracking-wider">
-                Resmi
-              </span>
             </div>
-            <p className="text-xs text-slate-500">
-              Kec. Lampasio, Kab. Tolitoli, Sulawesi Tengah &bull; Akreditasi Terstandarisasi
+            <p className="text-xs text-slate-500 font-medium">
+              Perencanaan Pembelajaran Mendalam (PPM) &bull; Kurikulum Merdeka
             </p>
           </div>
         </div>
@@ -183,6 +184,17 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Sisi Kanan: Kelompok Ekspor & Cetak (Prioritas Pengunduhan) */}
           <div className="flex items-center flex-wrap gap-2">
             
+            {/* Tombol Bagikan Link ke Guru Lain */}
+            <button
+              type="button"
+              onClick={onOpenShareModal}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs hover:shadow transition-all cursor-pointer"
+              title="Bagikan modul ini atau aplikasi ke guru lain via link / WhatsApp / Barcode QR"
+            >
+              <Share2 className="w-3.5 h-3.5 text-emerald-200" />
+              <span>Bagikan Link</span>
+            </button>
+
             {/* Tombol Unduh Word (.doc) 1:1 Persis */}
             <button
               type="button"
