@@ -40,15 +40,15 @@ export const PpmGeneratorModal: React.FC<PpmGeneratorModalProps> = ({
   const [learningObjectives, setLearningObjectives] = useState<string>(defaultSubj.defaultTp);
   const [selectedDimensions, setSelectedDimensions] = useState<number[]>([1, 2, 3, 4, 5, 8]);
   
-  // Metadata SMAN 1 Lampasio (Initialized from active teacher profile)
-  const [schoolName, setSchoolName] = useState<string>(activeTeacher.satuanPendidikan || 'SMA Negeri 1 Lampasio');
-  const [teacherName, setTeacherName] = useState<string>(activeTeacher.nama || 'Hamdani, S.Pd.');
-  const [teacherNip, setTeacherNip] = useState<string>(activeTeacher.nip || '198804152011011004');
-  const [principalName, setPrincipalName] = useState<string>(activeTeacher.kepalaSekolah || 'Amri, S.Pd, M.Pd');
-  const [principalNip, setPrincipalNip] = useState<string>(activeTeacher.nipKepalaSekolah || '197212222003121004');
+  // Metadata SMAN 1 Lampasio (Initialized from active teacher profile if available)
+  const [schoolName, setSchoolName] = useState<string>(activeTeacher?.satuanPendidikan || 'SMA Negeri 1 Lampasio');
+  const [teacherName, setTeacherName] = useState<string>(activeTeacher?.nama || '');
+  const [teacherNip, setTeacherNip] = useState<string>(activeTeacher?.nip || '');
+  const [principalName, setPrincipalName] = useState<string>(activeTeacher?.kepalaSekolah || 'Amri, S.Pd, M.Pd');
+  const [principalNip, setPrincipalNip] = useState<string>(activeTeacher?.nipKepalaSekolah || '197212222003121004');
   const [semester, setSemester] = useState<string>('Ganjil');
   const [academicYear, setAcademicYear] = useState<string>('2025/2026');
-  const [city, setCity] = useState<string>(activeTeacher.kota || 'Lampasio');
+  const [city, setCity] = useState<string>(activeTeacher?.kota || 'Lampasio');
   const [customPrompt, setCustomPrompt] = useState<string>('Kondisikan materi dengan scaffolding ramah siswa pemula dan integrasi kearifan lokal Tolitoli.');
 
   const handleSelectQuickTeacher = (profileId: string) => {
@@ -103,8 +103,8 @@ export const PpmGeneratorModal: React.FC<PpmGeneratorModalProps> = ({
         semester: semester,
         tahunPelajaran: academicYear,
         alokasiWaktu: duration,
-        guru: teacherName,
-        nipGuru: teacherNip,
+        guru: teacherName.trim() || 'Guru Mata Pelajaran',
+        nipGuru: teacherNip.trim() || '-',
         kepalaSekolah: principalName,
         nipKepalaSekolah: principalNip,
         kota: city,
@@ -409,8 +409,8 @@ export const PpmGeneratorModal: React.FC<PpmGeneratorModalProps> = ({
           learningObjectives,
           topic,
           selectedDimensions,
-          teacherName,
-          teacherNip,
+          teacherName: teacherName.trim() || 'Guru Mata Pelajaran',
+          teacherNip: teacherNip.trim() || '-',
           principalName,
           principalNip,
           semester,
@@ -670,21 +670,24 @@ export const PpmGeneratorModal: React.FC<PpmGeneratorModalProps> = ({
               </div>
               
               {/* Quick Teacher Profile Dropdown */}
-              <div className="flex items-center gap-1.5">
-                <UserCheck className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                <span className="text-[11px] font-semibold text-slate-600">Pilih Guru:</span>
-                <select
-                  onChange={(e) => handleSelectQuickTeacher(e.target.value)}
-                  defaultValue={activeTeacher.id}
-                  className="text-xs py-1 px-2 border border-sky-300 rounded bg-white text-sky-900 font-semibold focus:ring-1 focus:ring-sky-500"
-                >
-                  {allTeachers.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.nama} ({t.mataPelajaran || 'Umum'})
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {allTeachers.length > 0 && (
+                <div className="flex items-center gap-1.5">
+                  <UserCheck className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                  <span className="text-[11px] font-semibold text-slate-600">Pilih Guru:</span>
+                  <select
+                    onChange={(e) => handleSelectQuickTeacher(e.target.value)}
+                    defaultValue={activeTeacher?.id || ''}
+                    className="text-xs py-1 px-2 border border-sky-300 rounded bg-white text-sky-900 font-semibold focus:ring-1 focus:ring-sky-500"
+                  >
+                    <option value="">-- Pilih Guru --</option>
+                    {allTeachers.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.nama} ({t.mataPelajaran || 'Umum'})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -713,6 +716,7 @@ export const PpmGeneratorModal: React.FC<PpmGeneratorModalProps> = ({
                   type="text"
                   value={teacherName}
                   onChange={(e) => setTeacherName(e.target.value)}
+                  placeholder="Masukkan nama lengkap & gelar guru"
                   className="w-full p-2 border border-slate-300 rounded-lg bg-white font-semibold"
                 />
               </div>
@@ -722,6 +726,7 @@ export const PpmGeneratorModal: React.FC<PpmGeneratorModalProps> = ({
                   type="text"
                   value={teacherNip}
                   onChange={(e) => setTeacherNip(e.target.value)}
+                  placeholder="Masukkan 18 digit NIP (atau -)"
                   className="w-full p-2 border border-slate-300 rounded-lg bg-white font-mono"
                 />
               </div>

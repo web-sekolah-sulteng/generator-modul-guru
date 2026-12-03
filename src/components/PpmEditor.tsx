@@ -237,9 +237,14 @@ export const PpmEditor: React.FC<PpmEditorProps> = ({
                   <span className="text-xs font-bold text-sky-950">Pilih Profil Guru Tersimpan:</span>
                   <select
                     onChange={(e) => handleSelectTeacherProfile(e.target.value)}
-                    className="text-xs py-1 px-2 border border-sky-300 rounded bg-white font-medium text-slate-800 focus:ring-1 focus:ring-sky-500"
+                    disabled={teacherProfiles.length === 0}
+                    className="text-xs py-1 px-2 border border-sky-300 rounded bg-white font-medium text-slate-800 focus:ring-1 focus:ring-sky-500 disabled:opacity-60"
                   >
-                    <option value="">-- Pilih Guru Pengampu --</option>
+                    <option value="">
+                      {teacherProfiles.length === 0
+                        ? '-- Belum ada profil tersimpan --'
+                        : '-- Pilih Guru Pengampu --'}
+                    </option>
                     {teacherProfiles.map((t) => (
                       <option key={t.id} value={t.id}>
                         {t.nama} ({t.mataPelajaran || 'Umum'})

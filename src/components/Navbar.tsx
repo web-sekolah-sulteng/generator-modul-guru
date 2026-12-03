@@ -175,7 +175,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               <UserCheck className="w-3.5 h-3.5 text-sky-600 shrink-0" />
               <span className="text-slate-500 hidden sm:inline">Guru:</span>
               <span className="font-bold text-slate-900 max-w-[120px] sm:max-w-[160px] truncate">
-                {doc.metadata.guru || 'Atur Guru'}
+                {doc.metadata.guru && doc.metadata.guru !== 'Guru Mata Pelajaran'
+                  ? doc.metadata.guru
+                  : 'Atur Guru'}
               </span>
             </button>
 

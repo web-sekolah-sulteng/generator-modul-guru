@@ -928,6 +928,14 @@ export function exportToWord(doc: PpmDocument) {
  */
 const STORAGE_KEY = 'sman1_lampasio_ppm_modules_v1';
 
+const LEGACY_DUMMY_NIPS = new Set([
+  '198804152011011004',
+  '197510192005022003',
+  '198703142010012012',
+  '198409122009021003',
+  '198501012010011005'
+]);
+
 export function getSavedModules(): PpmDocument[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -936,19 +944,28 @@ export function getSavedModules(): PpmDocument[] {
     if (!Array.isArray(parsed)) return [];
     let migrated = false;
     const updated = parsed.map((doc: PpmDocument) => {
+      if (!doc?.metadata) return doc;
+      let nextMeta = { ...doc.metadata };
+      let docChanged = false;
+
       if (
-        doc?.metadata?.kepalaSekolah === 'Drs. H. Syamsuddin, M.Pd.' ||
-        doc?.metadata?.nipKepalaSekolah === '196805121994031008'
+        nextMeta.kepalaSekolah === 'Drs. H. Syamsuddin, M.Pd.' ||
+        nextMeta.nipKepalaSekolah === '196805121994031008'
       ) {
+        nextMeta.kepalaSekolah = 'Amri, S.Pd, M.Pd';
+        nextMeta.nipKepalaSekolah = '197212222003121004';
+        docChanged = true;
+      }
+
+      if (LEGACY_DUMMY_NIPS.has(nextMeta.nipGuru)) {
+        nextMeta.guru = 'Guru Mata Pelajaran';
+        nextMeta.nipGuru = '-';
+        docChanged = true;
+      }
+
+      if (docChanged) {
         migrated = true;
-        return {
-          ...doc,
-          metadata: {
-            ...doc.metadata,
-            kepalaSekolah: 'Amri, S.Pd, M.Pd',
-            nipKepalaSekolah: '197212222003121004'
-          }
-        };
+        return { ...doc, metadata: nextMeta };
       }
       return doc;
     });
