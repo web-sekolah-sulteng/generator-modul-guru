@@ -55,8 +55,8 @@ export const PpmViewer: React.FC<PpmViewerProps> = ({ doc, onOpenTeacherModal, o
 
         {/* Emblem Sekolah */}
         <div className="my-8 flex justify-center">
-          <div className="p-3 bg-slate-50 border-2 border-sky-200 rounded-full shadow-xs">
-            <SchoolLogo size={110} />
+          <div className="p-1.5 bg-white rounded-full shadow-xs">
+            <SchoolLogo size={128} />
           </div>
         </div>
 
